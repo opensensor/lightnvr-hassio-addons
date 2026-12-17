@@ -43,19 +43,19 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${FORCE}" ]; then
-            latest="${FORCE}"
+            latest="${FORCE#v}"
           else
-            # Highest X.Y.Z tag on the upstream repo (ignores v-prefixed/older tags)
+            # Git tags may start with v, but GHCR and the add-on use X.Y.Z.
             latest=$(gh api --paginate repos/opensensor/lightnvr/tags --jq '.[].name' \
-              | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
+              | sed -E 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
               | sort -V | tail -1)
           fi
-          if [ -z "${latest}" ]; then
-            echo "::error::Could not determine an upstream version"; exit 1
+          if [[ ! "${latest}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected an upstream version like v0.51.1 or 0.51.1"; exit 1
           fi
           current=$(grep -E '^version:' lightnvr/config.yaml | sed -E 's/.*"([^"]+)".*/\1/')
           # A fourth numeric component is an add-on packaging revision.
-          # Compare upstream versions so the daily sync cannot undo that fix.
+          # Compare upstream versions so the sync cannot undo that fix.
           current_upstream=$(printf '%s' "${current}" | cut -d. -f1-3)
           {
             echo "latest=${latest}"
