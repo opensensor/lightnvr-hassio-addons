@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.51.3
+
+- Update to upstream LightNVR 0.51.3.
+
 ## 0.51.2
 
 - Update to upstream LightNVR 0.51.2.
